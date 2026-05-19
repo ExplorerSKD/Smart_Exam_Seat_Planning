@@ -335,9 +335,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     try {
       const res = await fetch('/api/schedules');
       const data = await res.json();
-      setSchedules(data);
+      setSchedules(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to fetch schedules', err);
+      setSchedules([]);
     }
   }, []);
 

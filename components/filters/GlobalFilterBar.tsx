@@ -61,7 +61,7 @@ export function GlobalFilterBar() {
       setGlobalFilters({ scheduleId: 'all' });
       return;
     }
-    const schedule = schedules.find(s => s.id === id);
+    const schedule = Array.isArray(schedules) ? schedules.find(s => s.id === id) : null;
     if (schedule) {
       setGlobalFilters({ 
         scheduleId: id,
@@ -121,7 +121,7 @@ export function GlobalFilterBar() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">No Active Session</SelectItem>
-                  {schedules.map((s) => (
+                  {Array.isArray(schedules) && schedules.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       {s.date} ({s.time})
                     </SelectItem>
@@ -195,7 +195,7 @@ export function GlobalFilterBar() {
                     <div className="mt-4 border-t pt-4">
                       <h4 className="text-xs font-bold uppercase text-slate-500 mb-2">Existing Schedules</h4>
                       <div className="space-y-2 max-h-[200px] overflow-y-auto">
-                        {schedules.map(s => (
+                        {Array.isArray(schedules) && schedules.map(s => (
                           <div key={s.id} className="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border text-xs">
                             <div>
                               <p className="font-bold">{s.date}</p>

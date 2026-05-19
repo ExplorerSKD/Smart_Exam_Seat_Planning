@@ -55,6 +55,7 @@ export async function GET(req: NextRequest) {
     }).filter(Boolean);
     return NextResponse.json(mapped);
   } catch (error: any) {
+    console.error('API Student GET Error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
@@ -68,18 +69,23 @@ export async function POST(req: NextRequest) {
     if (Array.isArray(body)) {
       const results = [];
       for (const studentData of body) {
-        // Upsert based on roll and reg_no if they exist
-        const query: any = {};
-        if (studentData.roll) query.roll = studentData.roll;
-        else if (studentData.reg_no) query.reg_no = studentData.reg_no;
-        else query.name = studentData.name; // Fallback to name if ID-like fields are missing
+        try {
+          // Upsert based on roll and reg_no if they exist
+          const query: any = {};
+          if (studentData.roll) query.roll = studentData.roll;
+          else if (studentData.reg_no) query.reg_no = studentData.reg_no;
+          else query.name = studentData.name; // Fallback to name if ID-like fields are missing
 
-        const student = await Student.findOneAndUpdate(
-          query,
-          { $set: studentData },
-          { upsert: true, new: true, runValidators: true }
-        );
-        results.push(student);
+          const student = await Student.findOneAndUpdate(
+            query,
+            { $set: studentData },
+            { upsert: true, new: true, runValidators: true }
+          );
+          results.push(student);
+        } catch (err) {
+          console.error('Bulk upload individual student error:', err, studentData);
+          // Continue with others even if one fails
+        }
       }
       return NextResponse.json({ success: true, count: results.length, students: results }, { status: 201 });
     }
@@ -117,6 +123,7 @@ export async function POST(req: NextRequest) {
       createdAt: student.createdAt ? student.createdAt.toISOString() : new Date().toISOString(),
     }, { status: 201 });
   } catch (error: any) {
+    console.error('API Student POST Error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
@@ -130,6 +137,7 @@ export async function DELETE(req: NextRequest) {
       deletedCount: result.deletedCount 
     });
   } catch (error: any) {
+    console.error('API Student DELETE Error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
